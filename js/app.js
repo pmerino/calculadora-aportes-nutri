@@ -11,11 +11,20 @@ import {
   calcCitrato, calcTotals, calcBalance,
 } from './calculations.js';
 import {
+  calcBMI, calcIdealWeight, calcAdjustedWeight, getBMICategory, selectWeight,
+  calcAllCaloricFormulas, calcAllProteinMethods,
+} from './needs-calculations.js';
+import {
   buildMainTable, updateRow, updateTotals, updateObjectiveRow,
   updatePercentRow, updateBalanceRow, updateObjectivesPanel,
   updateSummary, buildDBTables, setupDBTabs, validateInput,
   renderHistoryList, updatePrintPatientInfo,
 } from './ui.js';
+import {
+  buildNeedsSection, updateAnthropometrics,
+  updateCaloricResults, updateProteinResults,
+  getSelectedKcal, getSelectedProtein,
+} from './needs-ui.js';
 import {
   saveState, loadState, clearState, debounce,
   saveSnapshot, getSnapshots, loadSnapshot, deleteSnapshot,
@@ -34,6 +43,68 @@ function numVal(id) {
 function strVal(id) {
   const el = document.getElementById(id);
   return el ? el.value : '';
+}
+
+// ──────────────────────────────────────────────
+// Cálculo de necesidades nutricionales
+// ──────────────────────────────────────────────
+
+function recalcNeeds() {
+  const sex = strVal('antSex');
+  const age = numVal('antAge');
+  const height = numVal('antHeight');
+  const weight = numVal('antWeight');
+
+  // Sin datos suficientes → limpiar
+  if (!sex || isNaN(age) || isNaN(height) || isNaN(weight)) {
+    updateAnthropometrics({ bmi: null, idealWeight: null, adjustedWeight: null, bmiCategory: null });
+    updateCaloricResults([]);
+    updateProteinResults([]);
+    return;
+  }
+
+  // Antropometría
+  const bmi = calcBMI(weight, height);
+  const idealWeight = calcIdealWeight(sex, height);
+  const adjustedWeight = calcAdjustedWeight(weight, idealWeight);
+  const bmiCategory = getBMICategory(bmi);
+  updateAnthropometrics({ bmi, idealWeight, adjustedWeight, bmiCategory });
+
+  // Fórmulas calóricas
+  const activityFactor = parseFloat(strVal('needsActivityFactor')) || 1.2;
+  const stressFactor = parseFloat(strVal('needsStressFactor')) || 1.0;
+  const ventilated = document.getElementById('needsVentilated')?.checked;
+  const tmax = ventilated ? numVal('needsTmax') : null;
+  const ve = ventilated ? numVal('needsVe') : null;
+  const kcalPerKgFactor = numVal('needsKcalPerKg') || 25;
+  const manualREE = numVal('needsManualREE');
+  const applyActivityToREE = document.getElementById('needsApplyActivityToREE')?.checked;
+
+  const caloricResults = calcAllCaloricFormulas({
+    sex, weight, height, age,
+    activityFactor, stressFactor,
+    tmax: isNaN(tmax) ? null : tmax,
+    ve: isNaN(ve) ? null : ve,
+    bmi, idealWeight, adjustedWeight,
+    manualREE: isNaN(manualREE) ? null : manualREE,
+    kcalPerKgFactor,
+    applyActivityToREE,
+  });
+  updateCaloricResults(caloricResults);
+
+  // Fórmulas proteicas
+  const customFactor = numVal('needsProtFactor') || 1.3;
+  const selectedPathology = strVal('needsPathology');
+  const icuDay = numVal('needsIcuDay');
+
+  const proteinResults = calcAllProteinMethods({
+    sex, weight, height, age,
+    bmi, idealWeight, adjustedWeight,
+    selectedPathology,
+    customFactor: isNaN(customFactor) ? 1.3 : customFactor,
+    icuDay: isNaN(icuDay) ? null : icuDay,
+  });
+  updateProteinResults(proteinResults);
 }
 
 // ──────────────────────────────────────────────
@@ -157,10 +228,36 @@ function setupEventListeners() {
 
   // Cualquier cambio en un input/select → recalcular + guardar
   document.addEventListener('input', () => {
+    recalcNeeds();
     recalc();
     debouncedSave();
   });
   document.addEventListener('change', () => {
+    recalcNeeds();
+    recalc();
+    debouncedSave();
+  });
+
+  // Botón "Aplicar a Objetivos" — copia Kcal y Prot calculados a los campos objetivo
+  document.getElementById('btnApplyNeeds')?.addEventListener('click', () => {
+    const kcal = getSelectedKcal();
+    const prot = getSelectedProtein();
+
+    if (kcal == null && prot == null) {
+      alert('Selecciona al menos una fórmula calórica o un método proteico.');
+      return;
+    }
+
+    if (kcal != null) {
+      const el = document.getElementById('objKcal');
+      if (el) el.value = Math.round(kcal);
+    }
+
+    if (prot != null) {
+      const el = document.getElementById('objProt');
+      if (el) el.value = Math.round(prot);
+    }
+
     recalc();
     debouncedSave();
   });
@@ -231,6 +328,7 @@ function refreshHistory(snapshots) {
 
 function init() {
   // Construir UI
+  buildNeedsSection();  // Antes de buildMainTable para que esté arriba en el DOM
   buildMainTable();
   buildDBTables();
   setupDBTabs();
@@ -252,6 +350,7 @@ function init() {
   setupValidation();
 
   // Cálculo inicial
+  recalcNeeds();
   recalc();
 }
 

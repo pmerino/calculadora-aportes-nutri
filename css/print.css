@@ -87,3 +87,32 @@ h1 {
 }
 
 .pct-bar { display: none; }
+
+/* ── Sección de necesidades nutricionales ── */
+
+/* Ocultar inputs/selects de la sección de necesidades */
+#needsSection .form-row input,
+#needsSection .form-row select,
+#needsSection .checkbox-label input[type="checkbox"],
+#needsSection .collapse-toggle,
+#btnApplyNeeds,
+.apply-section {
+  display: none !important;
+}
+
+/* Mantener tablas de resultados visibles */
+.needs-results-table {
+  font-size: 0.72rem;
+}
+.needs-results-table th {
+  font-size: 0.68rem;
+  padding: 3px 4px;
+}
+.needs-results-table td {
+  padding: 2px 4px;
+}
+
+/* Asegurar que la sección no se corte entre páginas */
+#needsSection {
+  break-inside: avoid;
+}
