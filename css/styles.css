@@ -308,3 +308,82 @@ h1 {
 
 /* Paciente print-only info */
 .print-patient-info { display: none; }
+
+/* ── Responsive: tabla con scroll horizontal en mobile ── */
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Indicador visual de que se puede hacer scroll */
+.scroll-hint {
+  display: none;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #999;
+  padding: 4px 0;
+}
+
+@media (max-width: 900px) {
+  body { padding: 8px; }
+
+  h1 { font-size: 1.3rem; margin-bottom: 16px; }
+
+  .section { padding: 12px 10px; margin-bottom: 12px; }
+  .section-title { font-size: 0.9rem; padding: 6px 12px; }
+
+  /* Formularios: apilar en vez de flex horizontal */
+  .form-row {
+    flex-wrap: wrap;
+  }
+  .form-row label {
+    min-width: 120px;
+    flex: 1 1 100%;
+    margin-bottom: 2px;
+  }
+  .form-row input, .form-row select {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 70px);
+  }
+
+  /* Tabla principal: asegurar ancho mínimo para scroll */
+  .nutri-table {
+    min-width: 900px;
+  }
+
+  /* Botones de acción: apilar */
+  #actionsSection .grid-2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #actionsSection .btn {
+    flex: 1 1 calc(50% - 4px);
+    font-size: 0.82rem;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  /* Resumen: una columna */
+  .result-item {
+    min-width: auto;
+  }
+
+  /* DB tables: scroll horizontal */
+  .db-table {
+    min-width: 600px;
+  }
+
+  /* Mostrar hint de scroll */
+  .scroll-hint {
+    display: block;
+  }
+
+  /* Resumen: grid de 2 columnas en tablet, 1 en mobile pequeño */
+  #summaryContent > div {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+    gap: 8px !important;
+  }
+}

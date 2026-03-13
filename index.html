@@ -119,7 +119,8 @@
   <!-- ═══ APORTES ═══ -->
   <div class="section">
     <div class="section-title">Aportes Nutricionales</div>
-    <div style="overflow-x:auto;">
+    <div class="scroll-hint">&#x2194; Desliza para ver todas las columnas</div>
+    <div class="table-scroll-wrapper">
       <table class="nutri-table" id="mainTable">
         <thead>
           <tr>
@@ -175,9 +176,11 @@
       <button data-db="oral">Suplemento Oral</button>
       <button data-db="parenteral">Nutrición Parenteral</button>
     </div>
-    <div id="db-enteral"></div>
-    <div id="db-oral" class="hidden"></div>
-    <div id="db-parenteral" class="hidden"></div>
+    <div class="table-scroll-wrapper">
+      <div id="db-enteral"></div>
+      <div id="db-oral" class="hidden"></div>
+      <div id="db-parenteral" class="hidden"></div>
+    </div>
   </div>
 </div>
 
