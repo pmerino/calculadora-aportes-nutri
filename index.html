@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Aportes Nutricionales</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<div class="container">
+  <h1>Calculadora de Aportes Nutricionales</h1>
+
+  <!-- ═══ PACIENTE ═══ -->
+  <div class="section no-print-hide" id="patientSection">
+    <div class="section-title blue">Datos del Paciente</div>
+    <div class="grid-3">
+      <div class="form-row">
+        <label for="patName">Nombre</label>
+        <input type="text" id="patName" placeholder="Nombre del paciente">
+      </div>
+      <div class="form-row">
+        <label for="patNHC">NHC</label>
+        <input type="text" id="patNHC" placeholder="N.º Historia Clínica">
+      </div>
+      <div class="form-row">
+        <label for="patBed">Cama</label>
+        <input type="text" id="patBed" placeholder="Cama / Habitación">
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-row">
+        <label for="patDate">Fecha</label>
+        <input type="date" id="patDate">
+      </div>
+      <div class="form-row" style="grid-column: span 2;">
+        <label for="patNotes">Notas</label>
+        <input type="text" id="patNotes" placeholder="Observaciones" style="flex:1;">
+      </div>
+    </div>
+    <!-- Valores visibles solo en impresión -->
+    <div class="print-patient-info" id="printPatientInfo"></div>
+  </div>
+
+  <!-- ═══ OBJETIVOS ═══ -->
+  <div class="section">
+    <div class="section-title green">Objetivos Nutricionales</div>
+    <div class="grid-2">
+      <div>
+        <div class="form-row">
+          <label for="objKcal">Objetivo Kcal TOTALES</label>
+          <input type="number" id="objKcal" class="input-orange" placeholder="ej: 2000" min="0">
+          <span class="unit">Kcal</span>
+        </div>
+        <div class="form-row">
+          <label for="objProt">Objetivo g PROTEÍNAS</label>
+          <input type="number" id="objProt" class="input-orange" placeholder="ej: 100" min="0">
+          <span class="unit">g</span>
+        </div>
+        <div class="form-row">
+          <label>Objetivo g N&#x2082;</label>
+          <span class="computed bg-green-light" id="objN2">-</span>
+          <span class="unit">g</span>
+        </div>
+        <div class="form-row">
+          <label>Objetivo Kcal PROTEICAS</label>
+          <span class="computed bg-green-lighter" id="objKcalProt">-</span>
+          <span class="unit">Kcal</span>
+        </div>
+        <div class="form-row">
+          <label>Objetivo Kcal NO PROTEICAS</label>
+          <span class="computed bg-green-light" id="objKcalNoProt">-</span>
+          <span class="unit">Kcal</span>
+        </div>
+        <div class="form-row">
+          <label>Relación Kcalnp / g N&#x2082;</label>
+          <span class="computed bg-green-lighter" id="objRatio">-</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="background:var(--primary);font-size:0.9rem;">Composición Dieta Objetivo</div>
+        <div class="form-row">
+          <label for="pctHC">% Kcal Hidratos de Carbono</label>
+          <input type="number" id="pctHC" class="input-green" value="50" min="0" max="100">
+          <span class="unit">%</span>
+        </div>
+        <div class="form-row">
+          <label>% Kcal Lípidos</label>
+          <span class="computed bg-green-lighter" id="pctLip">50%</span>
+        </div>
+        <hr style="margin:12px 0;border:none;border-top:1px solid #eee;">
+        <div class="grid-2" style="gap:8px;">
+          <div>
+            <small style="color:#888;">HC Objetivo</small>
+            <div class="grid-2" style="gap:4px;">
+              <span class="computed bg-green-light" id="objHC_kcal" style="font-size:0.85rem;">-</span>
+              <span class="computed bg-green-light" id="objHC_g" style="font-size:0.85rem;">-</span>
+            </div>
+            <small style="color:#aaa;">Kcal / g</small>
+          </div>
+          <div>
+            <small style="color:#888;">Lípidos Objetivo</small>
+            <div class="grid-2" style="gap:4px;">
+              <span class="computed bg-green-lighter" id="objLip_kcal" style="font-size:0.85rem;">-</span>
+              <span class="computed bg-green-lighter" id="objLip_g" style="font-size:0.85rem;">-</span>
+            </div>
+            <small style="color:#aaa;">Kcal / g</small>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:12px;">
+          <label for="objFibra">Objetivo FIBRA (g)</label>
+          <input type="number" id="objFibra" class="input-orange" placeholder="ej: 25" min="0">
+          <span class="unit">g</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ APORTES ═══ -->
+  <div class="section">
+    <div class="section-title">Aportes Nutricionales</div>
+    <div style="overflow-x:auto;">
+      <table class="nutri-table" id="mainTable">
+        <thead>
+          <tr>
+            <th style="min-width:130px;">NUTRICIÓN</th>
+            <th style="min-width:200px;">DIETA / CONCENTRACIÓN</th>
+            <th style="min-width:90px;">DOSIS (ml)</th>
+            <th>Kcal TOT</th>
+            <th>HC (g)</th>
+            <th>Lípidos (g)</th>
+            <th>Proteínas (g)</th>
+            <th>N&#x2082; (g)</th>
+            <th>Kcalnp</th>
+            <th>Kcalnp/gN&#x2082;</th>
+            <th>Kcal prot</th>
+            <th>Fibra sol (g)</th>
+            <th>Fibra insol (g)</th>
+            <th>Fibra total (g)</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ RESUMEN ═══ -->
+  <div class="section" id="summarySection">
+    <div class="section-title" style="background:var(--green-dark);">Resumen: Aporte Total vs Objetivo</div>
+    <div id="summaryContent"></div>
+  </div>
+
+  <!-- ═══ ACCIONES ═══ -->
+  <div class="section no-print" id="actionsSection">
+    <div class="section-title blue">Acciones</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnPrint" title="Imprimir / Guardar como PDF">Imprimir / PDF</button>
+      <button class="btn btn-green" id="btnSaveSnapshot" title="Guardar snapshot del día actual">Guardar Snapshot</button>
+      <button class="btn btn-default" id="btnToggleHistory" title="Ver historial de snapshots">Historial</button>
+      <button class="btn btn-danger" id="btnClearAll" title="Limpiar todos los campos">Limpiar Todo</button>
+    </div>
+    <!-- Historial -->
+    <div id="historyPanel" class="hidden" style="margin-top:16px;">
+      <div class="section-title teal" style="font-size:0.85rem;">Snapshots Guardados</div>
+      <div id="historyList"></div>
+      <p id="historyEmpty" style="color:#999;font-size:0.85rem;">No hay snapshots guardados.</p>
+    </div>
+  </div>
+
+  <!-- ═══ BASE DE DATOS ═══ -->
+  <div class="section no-print">
+    <div class="section-title teal">Base de Datos de Dietas</div>
+    <div class="tab-bar">
+      <button class="active" data-db="enteral">Dieta Enteral</button>
+      <button data-db="oral">Suplemento Oral</button>
+      <button data-db="parenteral">Nutrición Parenteral</button>
+    </div>
+    <div id="db-enteral"></div>
+    <div id="db-oral" class="hidden"></div>
+    <div id="db-parenteral" class="hidden"></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
